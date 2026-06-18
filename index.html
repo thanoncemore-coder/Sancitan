@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Expediente de la Coincidencia en Presencia — Archivo 77-A</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  --void:#080b12;
+  --panel:#101826;
+  --panel-edge:#1c2740;
+  --ink:#e8e3d6;
+  --muted:#7f8aa3;
+  --amber:#d9a566;
+  --cyan:#6fd3e0;
+  --violet:#8f80d6;
+  --rule: rgba(143,128,214,0.25);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+
+body{
+  background:var(--void);
+  color:var(--ink);
+  font-family:'Source Serif 4', Georgia, serif;
+  font-size:18px;
+  line-height:1.75;
+  overflow-x:hidden;
+}
+
+canvas#stars{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+}
+
+.scrim{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(143,128,214,0.18), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(111,211,224,0.10), transparent 60%);
+  pointer-events:none;
+}
+
+.wrap{
+  position:relative;
+  z-index:1;
+  max-width:700px;
+  margin:0 auto;
+  padding:0 28px 120px;
+}
+
+/* ---- Archive stamp header ---- */
+.archive-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px;
+  justify-content:space-between;
+  font-family:'Space Mono', monospace;
+  font-size:11.5px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:22px 0 18px;
+  border-bottom:1px solid var(--panel-edge);
+  margin-bottom:64px;
+}
+.archive-bar span.tag{
+  color:var(--cyan);
+}
+.pulse{
+  display:inline-block;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--amber);
+  margin-right:8px;
+  box-shadow:0 0 6px var(--amber);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:0.4; transform:scale(0.85);}
+  50%{opacity:1; transform:scale(1.1);}
+}
+.archive-id{display:flex; align-items:center;}
+
+/* ---- Hero ---- */
+.hero{
+  text-align:center;
+  padding:20px 0 56px;
+}
+.hero .eyebrow{
+  font-family:'Space Mono', monospace;
+  font-size:12px;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin-bottom:22px;
+}
+.hero h1{
+  font-family:'Fraunces', serif;
+  font-weight:500;
+  font-size:clamp(2.1rem, 5vw, 3.4rem);
+  line-height:1.08;
+  margin:0 0 18px;
+  color:var(--ink);
+}
+.hero .subtitle{
+  font-family:'Fraunces', serif;
+  font-style:italic;
+  font-weight:300;
+  font-size:1.25rem;
+  color:var(--muted);
+  margin:0;
+}
+
+.harmonic-rule{
+  position:relative;
+  height:34px;
+  margin:38px auto 0;
+  width:240px;
+}
+.harmonic-rule svg{width:100%; height:100%; display:block;}
+.harmonic-rule path{
+  fill:none;
+  stroke:url(#harmonicGradient);
+  stroke-width:1.6;
+  stroke-linecap:round;
+}
+
+/* ---- Archivist note ---- */
+.note{
+  background:var(--panel);
+  border:1px solid var(--panel-edge);
+  border-left:2px solid var(--amber);
+  padding:26px 28px;
+  border-radius:3px;
+  font-size:15.5px;
+  line-height:1.7;
+  color:var(--muted);
+  margin-bottom:70px;
+}
+.note .label{
+  display:block;
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin-bottom:10px;
+}
+.note p{margin:0 0 10px;}
+.note p:last-child{margin-bottom:0;}
+
+/* ---- Fragments ---- */
+.fragment{
+  margin-bottom:78px;
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity 0.9s ease, transform 0.9s ease;
+}
+.fragment.visible{
+  opacity:1;
+  transform:translateY(0);
+}
+.fragment-tag{
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  margin-bottom:26px;
+}
+.fragment-tag .roman{
+  font-family:'Fraunces', serif;
+  font-weight:500;
+  font-style:italic;
+  font-size:1.5rem;
+  color:var(--cyan);
+}
+.fragment-tag .title{
+  font-family:'Space Mono', monospace;
+  font-size:11.5px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.fragment-tag::after{
+  content:'';
+  flex:1;
+  height:1px;
+  background:var(--panel-edge);
+}
+
+.fragment p{
+  margin:0 0 18px;
+  color:var(--ink);
+}
+.fragment p.tight{margin-bottom:4px;}
+
+.fragment .dropcap::first-letter{
+  font-family:'Fraunces', serif;
+  font-weight:600;
+  font-size:3.4em;
+  float:left;
+  line-height:0.85;
+  padding-right:10px;
+  margin-top:4px;
+  color:var(--amber);
+}
+
+.legend{
+  font-family:'Fraunces', serif;
+  font-style:italic;
+  font-size:1.15rem;
+  color:var(--cyan);
+  text-align:center;
+  margin:34px 0 0;
+}
+
+blockquote.spoken{
+  margin:30px 0;
+  padding:18px 26px;
+  border-left:2px solid var(--cyan);
+  font-family:'Fraunces', serif;
+  font-style:italic;
+  font-size:1.2rem;
+  color:var(--ink);
+  background:rgba(111,211,224,0.05);
+}
+
+/* ---- Glossary ---- */
+.glossary{
+  margin:90px 0 90px;
+  border:1px solid var(--panel-edge);
+  background:var(--panel);
+  border-radius:4px;
+  overflow:hidden;
+}
+.glossary-head{
+  padding:20px 28px;
+  border-bottom:1px solid var(--panel-edge);
+  font-family:'Space Mono', monospace;
+  font-size:11.5px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--amber);
+  display:flex;
+  justify-content:space-between;
+}
+.glossary-item{
+  padding:22px 28px;
+  border-bottom:1px solid var(--panel-edge);
+}
+.glossary-item:last-child{border-bottom:none;}
+.glossary-item dt{
+  font-family:'Fraunces', serif;
+  font-weight:500;
+  font-size:1.05rem;
+  color:var(--ink);
+  margin-bottom:8px;
+}
+.glossary-item dt .code{
+  font-family:'Space Mono', monospace;
+  font-size:10.5px;
+  color:var(--cyan);
+  display:block;
+  margin-bottom:4px;
+  letter-spacing:0.08em;
+}
+.glossary-item dd{
+  margin:0;
+  font-size:15px;
+  color:var(--muted);
+  line-height:1.65;
+}
+
+/* ---- Closing stamp ---- */
+.closing{
+  text-align:center;
+  margin-top:90px;
+  padding-top:40px;
+  border-top:1px solid var(--panel-edge);
+}
+.closing .status{
+  font-family:'Space Mono', monospace;
+  font-size:12px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin-bottom:10px;
+}
+.closing .status .pulse{background:var(--cyan); box-shadow:0 0 6px var(--cyan);}
+.closing p.meta{
+  font-family:'Space Mono', monospace;
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:0.05em;
+  margin:4px 0;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .pulse{animation:none;}
+  .fragment{transition:none; opacity:1; transform:none;}
+}
+
+@media (max-width:560px){
+  body{font-size:16.5px;}
+  .archive-bar{font-size:10px; gap:8px;}
+  .note{padding:20px;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="scrim"></div>
+
+<div class="wrap">
+
+  <div class="archive-bar">
+    <div class="archive-id"><span class="pulse"></span><span class="tag">Archivo histórico 77-A</span></div>
+    <div>Nave Nodriza Sancitan</div>
+    <div>Clasificación: Patrimonio Cultural</div>
+    <div>Estado: <span class="tag">Abierto</span></div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">Crónicas de la Nave Nodriza Sancitan</div>
+    <h1>El Expediente de la Coincidencia en Presencia</h1>
+    <p class="subtitle">Registro restaurado del archivo cultural y sonoro de Sancitan</p>
+    <div class="harmonic-rule">
+      <svg viewBox="0 0 240 34" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="harmonicGradient" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8f80d6" stop-opacity="0"/>
+            <stop offset="20%" stop-color="#6fd3e0"/>
+            <stop offset="50%" stop-color="#d9a566"/>
+            <stop offset="80%" stop-color="#6fd3e0"/>
+            <stop offset="100%" stop-color="#8f80d6" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,17 C20,2 40,32 60,17 C80,2 100,32 120,17 C140,2 160,32 180,17 C200,2 220,32 240,17"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="label">Nota del archivista</span>
+    <p>El presente documento corresponde a un fragmento restaurado del archivo cultural de la Nave Nodriza Sancitan, catalogado dentro de la sección de patrimonio sonoro y narrativo correspondiente al ciclo de expansión del programa musical interestelar.</p>
+    <p>Los silencios y elipsis del registro original han sido conservados conforme al protocolo de restauración narrativa vigente. Se recomienda lectura continua, sin intervención editorial adicional.</p>
+  </div>
+
+  <!-- FRAGMENTO I -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">I</span><span class="title">Samafoelis y la Red Armónica</span></div>
+    <p class="dropcap">A finales del siglo XXII, la humanidad había extendido su presencia más allá de los sistemas conocidos. Colonias orbitales, ciudades interestelares y corredores cuánticos conectaban mundos separados por años luz.</p>
+    <p>Entre las grandes estructuras de aquella era destacaba la Nave Nodriza Sancitan, una ciudad autónoma dedicada a la preservación del conocimiento, el arte y la música como patrimonio esencial de la civilización humana.</p>
+    <p>Entre sus habitantes se encontraba Samafoelis, navegante, músico y especialista en sistemas armónicos de navegación cuántica.</p>
+    <p>Su responsabilidad principal consistía en mantener operativa la Red Armónica Interestelar, una compleja infraestructura energética que permitía la comunicación y el tránsito entre sistemas remotos.</p>
+    <p>Para realizar dicha labor utilizaba una pieza de tecnología considerada prácticamente irrepetible: una antigua chaqueta de exploración gravitacional.</p>
+    <p>La prenda permitía abandonar la seguridad de la nave y desplazarse directamente por el vacío espacial para efectuar reparaciones externas en condiciones extremas.</p>
+    <p>La tripulación la conocía simplemente como:</p>
+    <p class="legend">La Chaqueta de los Cien Regresos.</p>
+    <p>El nombre no era casual.</p>
+    <p>A lo largo de los años, Samafoelis había enfrentado tormentas solares, fallos estructurales y emergencias de navegación que habrían resultado fatales para la mayoría de los exploradores.</p>
+    <p>Sin embargo, siempre regresaba.</p>
+    <p>Por esa razón la chaqueta terminó convirtiéndose en un símbolo de confianza para toda la tripulación de Sancitan.</p>
+  </section>
+
+  <!-- FRAGMENTO II -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">II</span><span class="title">La llegada de Sanamiel</span></div>
+    <p class="dropcap">Durante uno de los ciclos de expansión cultural de la nave llegó una nueva integrante al programa musical interestelar.</p>
+    <p>Su nombre era Sanamiel.</p>
+    <p>Procedía de las colonias orientales y poseía una capacidad extraordinaria para interpretar antiguas composiciones humanas.</p>
+    <p>Su voz generaba una sincronización poco habitual entre los sistemas acústicos y los motores armónicos de la nave, fenómeno que llamó la atención de los especialistas técnicos y artísticos por igual.</p>
+    <p>El primer encuentro entre Samafoelis y Sanamiel ocurrió en una sala de ensayo.</p>
+    <p>Compartieron algunas piezas.</p>
+    <p>Luego algunas más.</p>
+    <p>Con el paso de los meses el proyecto musical que inicialmente contemplaba quince composiciones comenzó a expandirse hasta proyectar cien.</p>
+    <p>La música se convirtió en un espacio de encuentro constante.</p>
+    <p>Y con ella aparecieron también las conversaciones.</p>
+  </section>
+
+  <!-- FRAGMENTO III -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">III</span><span class="title">Señales de vínculos anteriores</span></div>
+    <p class="dropcap">Sin embargo, la vida de Sanamiel no transitaba por un periodo sencillo.</p>
+    <p>Persistían señales provenientes de vínculos anteriores que aún no terminaban de extinguirse.</p>
+    <p>El más significativo de ellos era Narcion, antiguo compañero de viaje.</p>
+    <p>Desde distintos sistemas continuaba enviando comunicaciones insistentes.</p>
+    <p>Sus mensajes oscilaban entre la nostalgia, la manipulación emocional y la necesidad de recuperar una relación que Sanamiel consideraba concluida.</p>
+    <p>Existía también otro personaje, conocido en los registros como Orión Flux, comerciante interestelar cuya insistencia había terminado por convertirse en una fuente constante de incomodidad.</p>
+    <p>Ambas situaciones representaban ruido dentro de un proceso personal que Sanamiel intentaba resolver con claridad y autonomía.</p>
+  </section>
+
+  <!-- FRAGMENTO IV -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">IV</span><span class="title">La memoria de Alenya</span></div>
+    <p class="dropcap">Por aquellos mismos años existía también una figura perteneciente al pasado de Samafoelis.</p>
+    <p>Su nombre era Alenya.</p>
+    <p>Mucho tiempo atrás ambos habían compartido una relación significativa.</p>
+    <p>Habían construido recuerdos importantes y proyectado futuros posibles.</p>
+    <p>Sin embargo, como ocurre con frecuencia en los grandes viajes, sus trayectorias terminaron separándose.</p>
+    <p>Los archivos históricos registran un hecho particular.</p>
+    <p>Durante las ceremonias de despedida del anciano maestro Humberstone, respetado por diversas comunidades culturales de la región orbital, Samafoelis volvió a encontrarse con Alenya después de muchos ciclos.</p>
+    <p class="tight">La conversación fue breve.</p>
+    <p class="tight">Respetuosa.</p>
+    <p>Afectuosa.</p>
+    <p>Pero suficiente para producir una comprensión inesperada.</p>
+    <p>Aquella noche, al regresar a Sancitan, Samafoelis comprendió que el vínculo con Alenya pertenecía definitivamente a la memoria.</p>
+    <p class="tight">Seguía existiendo cariño.</p>
+    <p>Seguía existiendo gratitud.</p>
+    <p>Pero el impulso que alguna vez había orientado su corazón hacia ella ya no habitaba allí.</p>
+    <p>La dirección era otra.</p>
+    <p>Y por primera vez tuvo plena conciencia de ello.</p>
+  </section>
+
+  <!-- FRAGMENTO V -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">V</span><span class="title">El Evento Canterville</span></div>
+    <p class="dropcap">Semanas más tarde ocurrió un episodio que posteriormente sería conocido dentro de los archivos culturales de Sancitan como El Evento Canterville.</p>
+    <p>Samafoelis y Sanamiel visitaron una colonia periférica construida sobre los restos de un antiguo asteroide dedicado a expresiones artísticas alternativas.</p>
+    <p>El lugar era un mosaico improbable de culturas, música y comercio.</p>
+    <p>Mientras recorrían los puestos de intercambio cultural, encontraron una reliquia terrestre considerada poco común.</p>
+    <p>Un ejemplar físico de:</p>
+    <p class="legend">El Fantasma de Canterville.</p>
+    <p>Sanamiel reconoció inmediatamente el libro.</p>
+    <p>Le recordó una parte importante de su infancia.</p>
+    <p>Una memoria asociada a lecturas, descubrimientos y afectos tempranos.</p>
+    <p>Samafoelis no comentó nada en ese momento.</p>
+    <p>Simplemente adquirió el ejemplar.</p>
+  </section>
+
+  <!-- FRAGMENTO VI -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">VI</span><span class="title">La dedicatoria</span></div>
+    <p class="dropcap">Días después escribió una dedicatoria en sus primeras páginas.</p>
+    <p class="tight">No se trataba de una declaración.</p>
+    <p>Tampoco de una promesa.</p>
+    <p>Era un testimonio sincero de gratitud, confianza y experiencias compartidas.</p>
+    <p>Cuando Sanamiel comenzó a leerla, algo cambió brevemente en la percepción del tiempo.</p>
+    <p>Los cronistas posteriores describirían aquel instante como una suspensión momentánea del ruido.</p>
+    <p class="tight">Algunas frases provocaron sonrisas.</p>
+    <p>Otras despertaron ternura.</p>
+    <p>Al finalizar la lectura, Sanamiel cerró el libro, levantó la vista y pronunció una frase que posteriormente se convertiría en una pequeña leyenda privada entre ambos:</p>
+    <blockquote class="spoken">—Aguante el punk.</blockquote>
+    <p>Después se acercó y lo abrazó.</p>
+  </section>
+
+  <!-- FRAGMENTO VII -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">VII</span><span class="title">La paciencia como respeto</span></div>
+    <p class="dropcap">Aquella misma noche hablaron largamente sobre relaciones, pérdidas, aprendizaje y crecimiento personal.</p>
+    <p>Sanamiel compartió aspectos complejos de su historia reciente.</p>
+    <p>Samafoelis escuchó sin intentar dirigir sus conclusiones.</p>
+    <p>Comprendía una verdad que había aprendido durante años de navegación:</p>
+    <p class="legend">Algunos procesos sólo pueden completarse desde el interior de quien los vive.</p>
+    <p>La paciencia no era pasividad.</p>
+    <p>Era respeto por el tiempo necesario para que cada persona encontrara su propio equilibrio.</p>
+  </section>
+
+  <!-- FRAGMENTO VIII -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">VIII</span><span class="title">Los ciclos continúan</span></div>
+    <p class="dropcap">Los ciclos continuaron avanzando.</p>
+    <p class="tight">Llegaron nuevas canciones.</p>
+    <p class="tight">Nuevos ensayos.</p>
+    <p class="tight">Nuevas travesías.</p>
+    <p>Nuevas reparaciones en el exterior de Sancitan.</p>
+    <p>Y cada vez que la nave requería intervención directa sobre el casco exterior, Samafoelis vestía nuevamente la Chaqueta de los Cien Regresos y caminaba entre las estrellas.</p>
+    <p>Desde el observatorio principal, Sanamiel observaba aquellas salidas con una mezcla de admiración y tranquilidad.</p>
+    <p>Porque había comprendido algo importante.</p>
+    <p class="tight">Algunas personas aparecen para resolver problemas.</p>
+    <p>Otras aparecen para acompañar procesos.</p>
+    <p>Y unas pocas son capaces de hacer ambas cosas.</p>
+  </section>
+
+  <!-- FRAGMENTO IX -->
+  <section class="fragment">
+    <div class="fragment-tag"><span class="roman">IX</span><span class="title">Cierre del expediente</span></div>
+    <p class="dropcap">Los historiadores nunca lograron determinar con exactitud cuándo comenzó aquella historia.</p>
+    <p>Algunos sostuvieron que nació en una sala de ensayo.</p>
+    <p>Otros defendieron la teoría de que comenzó durante el Evento Canterville.</p>
+    <p>Los más románticos afirmaron que todo empezó con un libro.</p>
+    <p>Sin embargo, las evidencias sugieren otra posibilidad.</p>
+    <p>Quizás comenzó el día en que dos personas descubrieron que podían compartir silencio, música, confianza y presencia sin necesidad de apresurar el destino.</p>
+    <p>Y quizá esa sea la razón por la que el Expediente de la Coincidencia en Presencia continúa abierto hasta nuestros días.</p>
+    <p>Porque ciertas historias no se construyen a partir de certezas.</p>
+    <p>Se construyen a partir de encuentros.</p>
+    <p>Y continúan escribiéndose mientras exista voluntad de seguir caminando en la misma dirección.</p>
+  </section>
+
+  <div class="glossary">
+    <div class="glossary-head"><span>Glosario del archivo</span><span>3 entradas</span></div>
+    <dl>
+      <div class="glossary-item">
+        <dt><span class="code">REF · INFRAESTRUCTURA</span>Red Armónica Interestelar</dt>
+        <dd>Compleja infraestructura energética que permite la comunicación y el tránsito entre sistemas remotos. Su mantenimiento estuvo a cargo de Samafoelis durante el período registrado en este expediente.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt><span class="code">REF · EQUIPAMIENTO</span>La Chaqueta de los Cien Regresos</dt>
+        <dd>Antigua prenda de exploración gravitacional, considerada prácticamente irrepetible, utilizada para reparaciones externas en el vacío espacial. Su nombre conmemora el historial de regresos exitosos de quien la porta.</dd>
+      </div>
+      <div class="glossary-item">
+        <dt><span class="code">REF · EPISODIO CULTURAL</span>El Evento Canterville</dt>
+        <dd>Episodio ocurrido en una colonia periférica construida sobre los restos de un antiguo asteroide artístico, donde fue hallado un ejemplar físico de <em>El Fantasma de Canterville</em>. Registrado en los archivos culturales de Sancitan.</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="closing">
+    <div class="status"><span class="pulse"></span>Estado del archivo: Abierto</div>
+    <p class="meta">Sección · Patrimonio sonoro y narrativo</p>
+    <p class="meta">Origen · Nave Nodriza Sancitan</p>
+    <p class="meta">Fin del fragmento recuperado</p>
+  </div>
+
+</div>
+
+<script>
+// Starfield ambient background
+(function(){
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = [];
+
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const count = Math.floor((canvas.width * canvas.height) / 9000);
+    stars = Array.from({length: count}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.1 + 0.2,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.4 + Math.random() * 0.8
+    }));
+  }
+
+  function draw(t){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const s of stars){
+      const twinkle = reduceMotion ? 0.7 : 0.5 + 0.5 * Math.sin(t * 0.001 * s.speed + s.phase);
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(232,227,214,${0.15 + twinkle * 0.55})`;
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if(!reduceMotion) requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  if(reduceMotion){ draw(0); } else { requestAnimationFrame(draw); }
+})();
+
+// Scroll reveal for fragments
+(function(){
+  const items = document.querySelectorAll('.fragment');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduceMotion){
+    items.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  items.forEach(el => observer.observe(el));
+})();
+</script>
+
+</body>
+</html>
